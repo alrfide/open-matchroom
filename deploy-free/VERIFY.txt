@@ -1,0 +1,25 @@
+OpenMatchroom single-service topology — local verification
+Date: 2026-12-06 03:34 UTC
+Backend: gunicorn config.wsgi --bind 127.0.0.1:8000 (settings: config.settings.local, local Postgres DB 'matchroom')
+Frontend: next start -p 3001, INTERNAL_API_URL=http://localhost:8000
+
+--- Boot steps (same as deploy-free/start.sh) ---
+migrate --noinput      -> No migrations to apply (DB up to date)
+createadmin            -> Admin admin@club.example already exists; left unchanged (idempotent)
+collectstatic --noinput -> 158 static files copied
+
+--- Checks ---
+GET frontend /            -> HTTP 200
+  club name in home HTML  -> Real Madrid
+GET frontend /fixtures    -> HTTP 200
+  club name in fixtures   -> Real Madrid
+GET frontend /api/teams/ (rewrite proxy to backend) -> HTTP 200
+  teams count via proxy   -> 4
+GET backend :8000/api/teams/ (direct) -> HTTP 200
+  teams count direct      -> 4
+GET backend :8000/api/matches/ (direct) -> HTTP 200
+  matches count direct    -> 4
+
+
+--- Screenshot ---
+deploy-free/home.png (1280x1500, headless Chrome, http://localhost:3001/): shows the live match centre - Real Madrid 2:1 Atletico (live clock at 74 min), scorers listed, Live feed timeline with 9 events, Lineup/Live/Statistics tabs, club crests rendered.
