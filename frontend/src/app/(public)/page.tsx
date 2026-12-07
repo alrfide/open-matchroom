@@ -4,6 +4,15 @@ import { getMatch, getMatches } from "@/services/matches.service";
 import type { Matchroom } from "@/types/match";
 
 /**
+ * Always render on demand: the build-time prerender runs with no backend, so
+ * it bakes in the empty state — and on the free tier every sleep/wake cycle
+ * re-served that stale empty page until ISR revalidation caught up. The
+ * match center must never show "No matches scheduled yet" while a LIVE
+ * match exists in the API.
+ */
+export const dynamic = "force-dynamic";
+
+/**
  * Match center (`/`) — SSR-first. Loads the fixture list, opens the first
  * LIVE match (else the most recent), and server-renders the full matchroom; the
  * `MatchroomView` island then polls while live. Fetches are wrapped so a missing

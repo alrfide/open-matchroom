@@ -3,6 +3,13 @@ import { getAllMatches } from "@/services/matches.service";
 import type { MatchCard } from "@/types/match";
 
 /**
+ * Always render on demand — same reason as the match center (`(public)/page.tsx`):
+ * the build-time prerender bakes in the empty state and the free tier re-serves
+ * it after every sleep/wake until ISR revalidation catches up.
+ */
+export const dynamic = "force-dynamic";
+
+/**
  * Fixtures (`/fixtures`) — SSR-first. Pages through the whole schedule on
  * the server and renders it grouped by round. The fetch is wrapped so a down or
  * empty backend (e.g. at build time) degrades to an empty state instead of
